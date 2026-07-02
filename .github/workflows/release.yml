@@ -1,0 +1,100 @@
+name: Release
+
+# Builds a Developer ID-signed, notarized, stapled DMG and publishes it to a GitHub
+# Release when a v* tag is pushed (e.g. `git tag v0.1.0 && git push origin v0.1.0`).
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   DEVELOPER_ID_CERT_P12       base64 of your "Developer ID Application" .p12 export
+#   DEVELOPER_ID_CERT_PASSWORD  password used when exporting that .p12
+#   DEVELOPER_ID_NAME           e.g. "Developer ID Application: Snehmit Business LLP (S23U2R9T38)"
+#   NOTARY_KEY_P8               base64 of your App Store Connect API key (.p8)
+#   NOTARY_KEY_ID               the API key's Key ID
+#   NOTARY_ISSUER               the API key's Issuer ID
+# See RELEASING.md for how to produce each value.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, notarize & publish
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Import Developer ID certificate
+        env:
+          CERT_P12: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.DEVELOPER_ID_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/build.keychain"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Write notary API key
+        env:
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+        run: |
+          echo "$NOTARY_KEY_P8" | base64 --decode > "$RUNNER_TEMP/notary_key.p8"
+
+      - name: Build, sign, notarize & staple
+        env:
+          DEVID: ${{ secrets.DEVELOPER_ID_NAME }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          make release \
+            MARKETING_VERSION="${{ steps.version.outputs.version }}" \
+            BUILD_NUMBER="${{ github.run_number }}" \
+            DEVID="$DEVID" \
+            NOTARY_KEY="$RUNNER_TEMP/notary_key.p8" \
+            NOTARY_KEY_ID="$NOTARY_KEY_ID" \
+            NOTARY_ISSUER="$NOTARY_ISSUER"
+
+      - name: Verify notarization
+        run: |
+          DMG="dist/MouseFire-${{ steps.version.outputs.version }}.dmg"
+          xcrun stapler validate "$DMG"
+          spctl -a -t open --context context:primary-signature -vv "$DMG" || true
+
+      - name: Clean up notary key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/notary_key.p8"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          gh release create "$TAG" \
+            dist/MouseFire-*.dmg dist/MouseFire-*.dmg.sha256 \
+            --title "MouseFire $TAG" \
+            --generate-notes \
+            --verify-tag || \
+          gh release upload "$TAG" \
+            dist/MouseFire-*.dmg dist/MouseFire-*.dmg.sha256 --clobber

@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to MouseFire are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-06-22
+
+First public release.
+
+### Added
+
+- **Grid mode** (`⌃⌥⌘M`) — a recursive 3×3 grid overlays the active screen; press a
+  cell key to zoom in and the fourth press clicks. A magnifier **loupe** keeps deep
+  levels readable. Press `Space`/`Return` to click sooner.
+- **Smart mode** (`⌃⌥⌘F`) — labels actionable elements discovered through the
+  Accessibility tree; type a hint to activate, using the element's own press action
+  when available and falling back to a synthetic click.
+- **Scroll mode** (`⌃⌥⌘S`) — arrow keys or `H J K L` scroll the area under the pointer.
+- Right-click (hold `⌃`), double-click (hold `⌥`), `Backspace` to undo one level,
+  `Escape` to cancel.
+- **Settings** — remap the grid keys, record activation hotkeys (a chord or a modifier
+  double-tap), rebind the scroll keys, and customize the colour theme; persisted to
+  `UserDefaults`.
+- Native Swift 6 (AppKit + SwiftUI), **zero third-party dependencies**; signed with
+  the Hardened Runtime and run without the App Sandbox by necessity.
+
+[Unreleased]: https://github.com/Snehmit-Business/mousefire/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Snehmit-Business/mousefire/releases/tag/v0.1.0

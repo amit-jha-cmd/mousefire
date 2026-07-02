@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in MouseFire doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug. Please **do not** report security
+        vulnerabilities here — see [SECURITY.md](../blob/main/SECURITY.md) for the
+        private reporting channel.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+      placeholder: When I press ⌃⌥⌘M over a full-screen app, the grid appears on the wrong display…
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MouseFire version
+      description: From the menu-bar menu, or the DMG filename.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.5 (Apple Silicon)
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which mode?
+      options:
+        - Grid mode (⌃⌥⌘M)
+        - Smart mode (⌃⌥⌘F)
+        - Scroll mode (⌃⌥⌘S)
+        - Settings / menu bar
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I granted Accessibility permission and the issue still occurs.
+          required: true
+        - label: I searched existing issues and this isn't a duplicate.
+          required: true
