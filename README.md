@@ -1,7 +1,7 @@
 # MouseFire
 
-[![CI](https://github.com/Snehmit-Business/mousefire/actions/workflows/ci.yml/badge.svg)](https://github.com/Snehmit-Business/mousefire/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/Snehmit-Business/mousefire?sort=semver)](https://github.com/Snehmit-Business/mousefire/releases/latest)
+[![CI](https://github.com/gigstaan/mousefire/actions/workflows/ci.yml/badge.svg)](https://github.com/gigstaan/mousefire/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/gigstaan/mousefire?sort=semver)](https://github.com/gigstaan/mousefire/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Platform: macOS 14+](https://img.shields.io/badge/platform-macOS%2014%2B-blue)
 
@@ -19,7 +19,7 @@ want to stop reaching for the trackpad. Inspired by [mouseless.click](https://mo
 
 ## Install
 
-**[Download the latest DMG →](https://github.com/Snehmit-Business/mousefire/releases/latest)**
+**[Download the latest DMG →](https://github.com/gigstaan/mousefire/releases/latest)**
 
 1. Open `MouseFire-<version>.dmg` and **drag MouseFire into Applications**.
 2. Launch **MouseFire** from Applications. It's a menu-bar app — look for the cursor
