@@ -40,6 +40,39 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(custom.gridSpec.index(forKeyCode: 23), 4) // "5" is the centre cell
     }
 
+    func testGridDepthDefaultsToStandardAndFeedsSelectionConfig() {
+        XCTAssertEqual(Settings.standard.gridDepth, 5)
+        XCTAssertEqual(Settings.standard.selectionConfig.maxDepth, 5)
+
+        var custom = Settings.standard
+        custom.gridDepth = 6
+        XCTAssertEqual(custom.selectionConfig.maxDepth, 6)
+    }
+
+    func testSanitizeClampsGridDepthIntoRange() {
+        var tooDeep = Settings.standard
+        tooDeep.gridDepth = 99
+        XCTAssertEqual(tooDeep.sanitized().gridDepth, Settings.gridDepthRange.upperBound)
+
+        var tooShallow = Settings.standard
+        tooShallow.gridDepth = 0
+        XCTAssertEqual(tooShallow.sanitized().gridDepth, Settings.gridDepthRange.lowerBound)
+
+        // An out-of-range depth is clamped before it reaches the engine.
+        XCTAssertEqual(tooDeep.selectionConfig.maxDepth, Settings.gridDepthRange.upperBound)
+    }
+
+    func testDecodingToleratesMissingGridDepth() throws {
+        // Settings written before gridDepth existed must decode to the default depth.
+        let data = try JSONEncoder().encode(Settings.standard)
+        var object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        object.removeValue(forKey: "gridDepth")
+        let trimmed = try JSONSerialization.data(withJSONObject: object)
+
+        let decoded = try JSONDecoder().decode(Settings.self, from: trimmed)
+        XCTAssertEqual(decoded.gridDepth, Settings.standard.gridDepth)
+    }
+
     func testKeyModifiersClickAction() {
         XCTAssertEqual(KeyModifiers.none.clickAction, .left)
         XCTAssertEqual(KeyModifiers(control: true).clickAction, .right)

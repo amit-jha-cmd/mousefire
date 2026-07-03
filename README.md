@@ -8,10 +8,10 @@
 Click anywhere on your Mac without touching the mouse.
 
 Press a global hotkey and a **3×3 grid** appears over the active screen. Press a cell's key
-to zoom into it — a finer grid appears — and the **fourth** press clicks. A magnifier
-**loupe** keeps the deep levels readable. Press **Space** any time to click sooner. It's a
-fast, keyboard-only pointer built for people who want to stop reaching for the trackpad.
-Inspired by [mouseless.click](https://mouseless.click).
+to zoom into it — a finer grid appears — and after a few presses (5 by default,
+**configurable**) it clicks. A magnifier **loupe** keeps the deep levels readable. Press
+**Space** any time to click sooner. It's a fast, keyboard-only pointer built for people who
+want to stop reaching for the trackpad. Inspired by [mouseless.click](https://mouseless.click).
 
 > **Status:** v0.1.0 — grid + Smart mode + scroll mode; left / right / double-click;
 > configurable keys, hotkeys & colours; active screen. Built natively in Swift (AppKit + SwiftUI),
@@ -44,14 +44,15 @@ Prefer to build it yourself? See [Build & run](#build--run).
 3. **Read deep levels** — once cells get small, a **loupe** (magnified inset) appears in a
    corner showing the current cell enlarged with a big, readable grid (needs Screen
    Recording; see below).
-4. **Click** — the grid stops after **4 levels** (the final grid is tinted green to signal
-   the next press will click): the fourth selection clicks the chosen cell's center. Or
-   press **Space** / **Return** any time to click the current cell's center.
+4. **Click** — the grid stops after a set number of levels (**5 by default**, adjustable
+   from 2 to 8 in Settings; the final grid is tinted green to signal the next press will
+   click): the last selection clicks the chosen cell's center. Or press **Space** /
+   **Return** any time to click the current cell's center.
 
 | Key | Action |
 | --- | --- |
 | `Q W E / A S D / Z X C` | Pick a grid cell (spatial — matches on-screen position) |
-| 4th cell key | Clicks the chosen cell's center (grid stops after 4 levels) |
+| Final cell key | Clicks the chosen cell's center (grid stops after the configured number of levels) |
 | `Space` / `Return` | Left-click the current cell's center now (stop early) |
 | Hold `⌃` while clicking | Right-click instead (the macOS Control-click convention) |
 | Hold `⌥` while clicking | Double-click instead |
@@ -88,6 +89,8 @@ Open **Settings…** from the menu-bar menu to:
 
 - **Remap the grid keys** — click a cell, then press the key to bind it; if that key is
   already used, the two cells swap.
+- **Set the grid depth** — how many levels the grid narrows before it clicks (2–8; 5 by
+  default). Fewer levels click faster; more levels target more precisely.
 - **Change the activation hotkeys** — record a new chord (e.g. `⌃⌥⌘M`) **or a modifier
   double-tap** (e.g. `⌥⌥`) for the grid, Smart, and scroll hotkeys; they re-register instantly.
 - **Rebind the scroll keys** — set the key for each of up / down / left / right (defaults:
@@ -167,7 +170,7 @@ Sources/
     CoordinateSpace      Typed Quartz (top-left) vs AppKit (bottom-left) spaces + converter
     GridSpec / Keymaps   Grid definitions; single source of truth for keys ↔ labels
     Geometry             Exact gap-free subdivision + recursion
-    SelectionState       The interaction state machine (recursive 3×3 grid, stops after 4 → click)
+    SelectionState       The interaction state machine (recursive 3×3 grid, stops after N levels → click)
     HintGenerator        Prefix-free shortest-label generator for Smart mode
     Loupe                Magnifier placement (corner farthest from the target)
   MouseFire/           The AppKit/SwiftUI agent app
@@ -216,7 +219,7 @@ Key design choices:
 ## Testing
 
 ```sh
-make test   # 74 unit tests: geometry, coordinates, state machine, settings, hotkeys, double-tap, hints, loupe, scroll
+make test   # 79 unit tests: geometry, coordinates, state machine, settings, hotkeys, double-tap, hints, loupe, scroll
 ```
 
 The interaction core is isolated in `MouseFireKit` so it can be exhaustively tested with
@@ -225,11 +228,12 @@ granting Accessibility — see the steps in the project notes.
 
 ## Configuration
 
-Grid keys, activation hotkeys, scroll keys, and colours are all editable in the **Settings**
-window (above) and persist in `UserDefaults`. Code defaults / other knobs:
+Grid keys, grid depth, activation hotkeys, scroll keys, and colours are all editable in the
+**Settings** window (above) and persist in `UserDefaults`. Code defaults / other knobs:
 
 - Defaults — `Settings.standard`, `HotkeySet.standard`, `ScrollBindings.standard`, `Theme.standard`
-- Grid depth — `SelectionConfig.maxDepth`; Smart-mode hint alphabet — `HintKeymap`
+- Grid depth — `Settings.gridDepth` (user-set, clamped to `Settings.gridDepthRange`; default
+  from `SelectionConfig.standard.maxDepth`); Smart-mode hint alphabet — `HintKeymap`
 - Scanned element roles — `AXElementScanner`; scroll step — `ScrollSynthesizer`
 - Inactivity failsafe — `OverlaySession`
 

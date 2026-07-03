@@ -30,7 +30,7 @@ final class GridSpecTests: XCTestCase {
 
     func testStandardConfigBindings() {
         let config = SelectionConfig.standard
-        XCTAssertEqual(config.maxDepth, 4)
+        XCTAssertEqual(config.maxDepth, 5)
         XCTAssertTrue(config.confirmKeyCodes.contains(KeyCodes.space))
         XCTAssertTrue(config.confirmKeyCodes.contains(KeyCodes.returnKey))
         XCTAssertTrue(config.cancelKeyCodes.contains(KeyCodes.escape))

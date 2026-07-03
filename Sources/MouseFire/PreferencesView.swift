@@ -25,6 +25,15 @@ struct PreferencesView: View {
             }
 
             Section {
+                depthRow
+                Text("Each level narrows into a finer 3×3 grid before the click. More levels = more precise targeting but more key presses. Space or Return clicks the current cell sooner.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Grid depth")
+            }
+
+            Section {
                 hotkeyRow("Open grid", id: Self.hotkeyGrid, hotkey: store.settings.hotkeys.grid)
                 hotkeyRow("Smart mode", id: Self.hotkeySmart, hotkey: store.settings.hotkeys.smart)
                 hotkeyRow("Scroll mode", id: Self.hotkeyScroll, hotkey: store.settings.hotkeys.scroll)
@@ -108,6 +117,26 @@ struct PreferencesView: View {
                 )
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Grid depth
+
+    private var depthRow: some View {
+        Stepper(
+            value: Binding(
+                get: { store.settings.gridDepth },
+                set: { store.settings.gridDepth = $0 }
+            ),
+            in: Settings.gridDepthRange
+        ) {
+            HStack {
+                Text("Grid levels")
+                Spacer()
+                Text("\(store.settings.gridDepth)")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     // MARK: Hotkeys

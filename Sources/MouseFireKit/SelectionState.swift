@@ -41,7 +41,7 @@ public struct SelectionConfig: Equatable, Sendable {
 
     public static let standard = SelectionConfig(
         grid: Keymaps.grid,
-        maxDepth: 4,
+        maxDepth: 5,
         confirmKeyCodes: [KeyCodes.space, KeyCodes.returnKey],
         cancelKeyCodes: [KeyCodes.escape],
         undoKeyCodes: [KeyCodes.delete]

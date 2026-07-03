@@ -54,14 +54,23 @@ public struct KeyModifiers: Equatable, Sendable, Codable {
 public struct Settings: Codable, Equatable, Sendable {
     /// The nine grid keys, row-major from the top-left. Must be 9 with unique key codes.
     public var gridKeys: [KeyLabel]
+    /// How many narrowing selections before a click. The `gridDepth`-th cell press clicks
+    /// its center instead of narrowing further. Higher = finer targeting, more presses;
+    /// `Space`/`Return` still clicks the current cell sooner. Clamped to `gridDepthRange`.
+    public var gridDepth: Int
     /// Activation hotkeys for the three modes.
     public var hotkeys: HotkeySet
     /// Scroll-mode direction keys.
     public var scroll: ScrollBindings
     public var theme: Theme
 
-    public init(gridKeys: [KeyLabel], hotkeys: HotkeySet, scroll: ScrollBindings, theme: Theme) {
+    /// Allowed range for `gridDepth`. Below 2 the grid is uselessly coarse; above 8 the
+    /// final cell is sub-pixel on any real display (screen ÷ 3⁸).
+    public static let gridDepthRange = 2 ... 8
+
+    public init(gridKeys: [KeyLabel], gridDepth: Int, hotkeys: HotkeySet, scroll: ScrollBindings, theme: Theme) {
         self.gridKeys = gridKeys
+        self.gridDepth = gridDepth
         self.hotkeys = hotkeys
         self.scroll = scroll
         self.theme = theme
@@ -69,33 +78,37 @@ public struct Settings: Codable, Equatable, Sendable {
 
     public static let standard = Settings(
         gridKeys: Keymaps.gridKeys,
+        gridDepth: SelectionConfig.standard.maxDepth,
         hotkeys: .standard,
         scroll: .standard,
         theme: .standard
     )
 
     private enum CodingKeys: String, CodingKey {
-        case gridKeys, hotkeys, scroll, theme
+        case gridKeys, gridDepth, hotkeys, scroll, theme
     }
 
     /// Tolerant decoding: any missing field (e.g. settings written by an earlier version,
-    /// before hotkeys/scroll existed) falls back to its default instead of discarding the
-    /// whole stored configuration.
+    /// before hotkeys/scroll/gridDepth existed) falls back to its default instead of
+    /// discarding the whole stored configuration.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         gridKeys = (try? container.decode([KeyLabel].self, forKey: .gridKeys)) ?? Settings.standard.gridKeys
+        gridDepth = (try? container.decode(Int.self, forKey: .gridDepth)) ?? Settings.standard.gridDepth
         hotkeys = (try? container.decode(HotkeySet.self, forKey: .hotkeys)) ?? .standard
         scroll = (try? container.decode(ScrollBindings.self, forKey: .scroll)) ?? .standard
         theme = (try? container.decode(Theme.self, forKey: .theme)) ?? .standard
     }
 
-    /// Returns a copy guaranteed valid: if the grid keys aren't exactly 9 unique codes,
-    /// they're reset to the defaults (so corrupt/partial data can never crash the engine).
+    /// Returns a copy guaranteed valid: grid keys reset to defaults unless they're exactly
+    /// 9 unique codes, and `gridDepth` clamped into `gridDepthRange` — so corrupt or
+    /// out-of-range data can never crash the engine or produce a degenerate grid.
     public func sanitized() -> Settings {
         var result = self
         if gridKeys.count != 9 || Set(gridKeys.map(\.keyCode)).count != 9 {
             result.gridKeys = Settings.standard.gridKeys
         }
+        result.gridDepth = min(max(gridDepth, Settings.gridDepthRange.lowerBound), Settings.gridDepthRange.upperBound)
         return result
     }
 
@@ -104,10 +117,12 @@ public struct Settings: Codable, Equatable, Sendable {
         GridSpec(rows: 3, cols: 3, keys: sanitized().gridKeys)
     }
 
-    /// A selection config using these key bindings with the standard action keys/depth.
+    /// A selection config using these key bindings and the configured depth, with the
+    /// standard action keys.
     public var selectionConfig: SelectionConfig {
         var config = SelectionConfig.standard
         config.grid = gridSpec
+        config.maxDepth = sanitized().gridDepth
         return config
     }
 }

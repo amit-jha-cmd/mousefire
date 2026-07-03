@@ -2,11 +2,19 @@ import XCTest
 @testable import MouseFireKit
 
 final class SelectionStateTests: XCTestCase {
-    // 1620 divides by three four times (540 → 180 → 60 → 20), giving exact centers for the
-    // default maxDepth of 4.
+    // 1620 divides by three four times (540 → 180 → 60 → 20), giving exact integer centers
+    // for the four-level mechanics tests below.
     private let screen = CGScreenRect(x: 0, y: 0, width: 1620, height: 1620)
 
     private func makeState() -> SelectionState { SelectionState(screen: screen) }
+
+    /// A state on the same screen but with an explicit depth, for tests that assert the
+    /// exact click level (kept independent of the shipping default).
+    private func makeState(maxDepth: Int) -> SelectionState {
+        var config = SelectionConfig.standard
+        config.maxDepth = maxDepth
+        return SelectionState(screen: screen, config: config)
+    }
 
     func testInitialStateShowsGrid() {
         let state = makeState()
@@ -15,7 +23,12 @@ final class SelectionStateTests: XCTestCase {
         XCTAssertEqual(state.cells.count, 9)
         XCTAssertFalse(state.canConfirm)
         XCTAssertFalse(state.canUndo)
-        XCTAssertFalse(state.isFinalLevel) // maxDepth 4: first selection just narrows
+        XCTAssertFalse(state.isFinalLevel) // the first selection always just narrows
+    }
+
+    func testDefaultDepthIsFive() {
+        XCTAssertEqual(SelectionConfig.standard.maxDepth, 5)
+        XCTAssertEqual(Settings.standard.gridDepth, 5)
     }
 
     func testFirstSelectionNarrows() {
@@ -29,7 +42,7 @@ final class SelectionStateTests: XCTestCase {
     }
 
     func testFourthSelectionClicksAndStops() {
-        var state = makeState()
+        var state = makeState(maxDepth: 4)
         XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 1: (0,0,540,540)
         XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 2: (0,0,180,180)
         XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 3: (0,0,60,60)
@@ -39,6 +52,21 @@ final class SelectionStateTests: XCTestCase {
         let outcome = state.handle(keyCode: KeyCodes.q) // sub-cell (0,0,20,20)
         XCTAssertEqual(outcome, .click(CGScreenPoint(x: 10, y: 10), .left))
         XCTAssertEqual(state.depth, 3) // stopped after four
+    }
+
+    func testFifthSelectionClicksAtDefaultDepth() {
+        // 1944 = 8·3⁵, so five narrowings land on exact integer centers (…→24→8, center 4,4).
+        let big = CGScreenRect(x: 0, y: 0, width: 1944, height: 1944)
+        var state = SelectionState(screen: big) // .standard → maxDepth 5
+        XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 1: (0,0,648,648)
+        XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 2: (0,0,216,216)
+        XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 3: (0,0,72,72)
+        XCTAssertEqual(state.handle(keyCode: KeyCodes.q), .updated) // depth 4: (0,0,24,24)
+        XCTAssertTrue(state.isFinalLevel)
+
+        let outcome = state.handle(keyCode: KeyCodes.q) // sub-cell (0,0,8,8)
+        XCTAssertEqual(outcome, .click(CGScreenPoint(x: 4, y: 4), .left))
+        XCTAssertEqual(state.depth, 4) // stopped after five
     }
 
     func testSpaceClicksCurrentCenterEarly() {
@@ -109,7 +137,7 @@ final class SelectionStateTests: XCTestCase {
     }
 
     func testSpaceAtFinalLevelClicksRegionCenterNotNextCell() {
-        var state = makeState()
+        var state = makeState(maxDepth: 4)
         _ = state.handle(keyCode: KeyCodes.q) // (0,0,540,540)
         _ = state.handle(keyCode: KeyCodes.q) // (0,0,180,180)
         _ = state.handle(keyCode: KeyCodes.q) // (0,0,60,60) — final level
@@ -172,7 +200,7 @@ final class SelectionStateTests: XCTestCase {
     }
 
     func testControlOnFinalSelectionRightClicks() {
-        var state = makeState()
+        var state = makeState(maxDepth: 4)
         _ = state.handle(keyCode: KeyCodes.q) // depth 1
         _ = state.handle(keyCode: KeyCodes.q) // depth 2
         _ = state.handle(keyCode: KeyCodes.q) // depth 3 — final

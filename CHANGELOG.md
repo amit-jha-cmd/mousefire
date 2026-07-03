@@ -6,7 +6,17 @@ All notable changes to MouseFire are documented here. The format is based on
 
 ## [Unreleased]
 
-## [0.1.0] — 2026-06-22
+### Added
+
+- **Configurable grid depth** — set how many levels the grid narrows before it clicks
+  (2–8) in **Settings → Grid depth**. Persisted with the rest of your settings.
+
+### Changed
+
+- The default grid depth is now **5 levels** (was 4), for more precise targeting out of
+  the box. `Space`/`Return` still clicks the current cell sooner.
+
+
 
 First public release.
 
