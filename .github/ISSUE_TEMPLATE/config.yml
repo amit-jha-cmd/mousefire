@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/gigstaan/mousefire/security/advisories/new
+    url: https://github.com/amit-jha-cmd/mousefire/security/advisories/new
     about: Report security issues privately — never in a public issue. See SECURITY.md.
   - name: Questions & ideas
-    url: https://github.com/gigstaan/mousefire/discussions
+    url: https://github.com/amit-jha-cmd/mousefire/discussions
     about: Ask a question or discuss an idea before filing a feature request.

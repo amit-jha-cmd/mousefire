@@ -49,5 +49,5 @@ First public release.
 - Native Swift 6 (AppKit + SwiftUI), **zero third-party dependencies**; signed with
   the Hardened Runtime and run without the App Sandbox by necessity.
 
-[Unreleased]: https://github.com/gigstaan/mousefire/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/gigstaan/mousefire/releases/tag/v0.1.0
+[Unreleased]: https://github.com/amit-jha-cmd/mousefire/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/amit-jha-cmd/mousefire/releases/tag/v0.1.0
