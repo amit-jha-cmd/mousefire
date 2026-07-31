@@ -1,4 +1,5 @@
 import AppKit
+import CoreGraphics
 
 /// A borderless, transparent, non-activating overlay window.
 ///
@@ -14,7 +15,13 @@ final class OverlayPanel: NSPanel {
             backing: .buffered,
             defer: false
         )
-        level = .screenSaver
+        // Sit at the assistive-technology level. MouseFire *is* an assistive pointer tool,
+        // so this is the semantically correct home — and it sits above the `.screenSaver`
+        // level used by ordinary always-on-top utilities, which otherwise tie with (and can
+        // cover) us. It stays deliberately below secure system UI (password / login /
+        // screen-lock prompts and the volume/brightness HUD), which must always remain able
+        // to draw over the overlay.
+        level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.assistiveTechHighWindow)))
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         isOpaque = false
         backgroundColor = .clear

@@ -21,6 +21,13 @@ All notable changes to MouseFire are documented here. The format is based on
 - The default grid depth is now **5 levels** (was 4), for more precise targeting out of
   the box. `Space`/`Return` still clicks the current cell sooner.
 
+### Fixed
+
+- The overlay no longer slips **behind other always-on-top windows**. It now sits at the
+  assistive-technology window level (above the level ordinary utilities use) and re-asserts
+  itself whenever another app activates while it is shown. Secure system UI (password /
+  login prompts) still correctly draws above it, by design.
+
 
 
 First public release.

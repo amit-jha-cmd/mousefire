@@ -16,6 +16,8 @@ final class OverlaySession {
     /// The single outstanding inactivity-failsafe; cancelled and replaced on each keypress
     /// so we never accumulate pending blocks.
     private var failsafe: DispatchWorkItem?
+    /// Observes app activations so we can re-assert front ordering while the overlay is up.
+    private var activationObserver: NSObjectProtocol?
 
     /// Seconds of total inactivity after which the overlay auto-dismisses (failsafe so a
     /// keyboard-consuming overlay can never get stuck). Resets on every `bumpActivity()`.
@@ -48,6 +50,7 @@ final class OverlaySession {
 
         self.panel = panel
         self.screen = active
+        observeAppActivation()
 
         guard tap.start() else {
             teardown()
@@ -55,6 +58,24 @@ final class OverlaySession {
         }
         bumpActivity()
         return active
+    }
+
+    /// While the overlay is up, another app activating (or re-stacking its own always-on-top
+    /// window) can slip above us when it shares our window level. Re-assert front ordering on
+    /// each activation so the overlay stays visible. `orderFrontRegardless` only re-stacks
+    /// within the panel's own level, so a *higher*-level window (e.g. a secure password
+    /// prompt) still correctly covers the overlay — we never fight system UI.
+    private func observeAppActivation() {
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isShowing else { return }
+                self.panel?.orderFrontRegardless()
+            }
+        }
     }
 
     func update(theme: Theme, content: OverlayContent) {
@@ -82,6 +103,10 @@ final class OverlaySession {
     private func teardown() {
         failsafe?.cancel()
         failsafe = nil
+        if let activationObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(activationObserver)
+            self.activationObserver = nil
+        }
         tap.stop()
         panel?.orderOut(nil)
         panel = nil
