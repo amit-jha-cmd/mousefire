@@ -10,6 +10,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     /// Called when the user picks "Settings…".
     var onOpenSettings: (() -> Void)?
+    /// Called when the user picks "Practice…".
+    var onOpenPractice: (() -> Void)?
 
     init(accessibility: AccessibilityAuthorizer) {
         self.accessibility = accessibility
@@ -53,6 +55,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(shortcuts)
 
         menu.addItem(.separator())
+
+        let practiceItem = NSMenuItem(title: "Practice…", action: #selector(openPractice), keyEquivalent: "")
+        practiceItem.target = self
+        menu.addItem(practiceItem)
 
         let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
@@ -112,6 +118,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func openSettings() {
         onOpenSettings?()
+    }
+
+    @objc private func openPractice() {
+        onOpenPractice?()
     }
 
     @objc private func grantAccessibility() {

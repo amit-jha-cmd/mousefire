@@ -8,6 +8,11 @@ All notable changes to MouseFire are documented here. The format is based on
 
 ### Added
 
+- **Practice** — a scored target-practice trainer (open **Practice…** from the menu-bar
+  menu). Targets spawn in an arena you click with real grid mode; choose **Timed** rounds
+  (30 s, with an accuracy / targets-per-minute / reaction-time / best-streak summary and a
+  remembered personal best per difficulty) or endless **Free play**, at Easy/Medium/Hard
+  target sizes. The scoring core (`PracticeSession`) is a pure, unit-tested reducer.
 - **Configurable grid depth** — set how many levels the grid narrows before it clicks
   (2–8) in **Settings → Grid depth**. Persisted with the rest of your settings.
 

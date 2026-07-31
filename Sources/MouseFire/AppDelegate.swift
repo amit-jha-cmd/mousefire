@@ -6,10 +6,12 @@ import MouseFireKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let accessibility = AccessibilityAuthorizer()
     private let settings = SettingsStore()
+    private let practiceScores = PracticeScoreStore()
     private lazy var grid = GridController(store: settings)
     private lazy var hints = HintController(store: settings)
     private lazy var scroll = ScrollController(store: settings)
     private lazy var preferences = PreferencesWindowController(store: settings)
+    private lazy var practice = PracticeWindowController(scores: practiceScores)
     private let hotkeys = HotkeyManager()
     private let doubleTap = DoubleTapHotkeyMonitor()
     private var menuBar: MenuBarController?
@@ -20,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         menuBar = MenuBarController(accessibility: accessibility)
         menuBar?.onOpenSettings = { [weak self] in self?.preferences.show() }
+        menuBar?.onOpenPractice = { [weak self] in self?.practice.show() }
 
         let prompt: () -> Void = { [weak self] in self?.accessibility.promptIfNeeded() }
         grid.onNeedsAccessibility = prompt

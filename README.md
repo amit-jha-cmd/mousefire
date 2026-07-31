@@ -83,6 +83,22 @@ Press **`⌃⌥⌘S`** to enter scroll mode: the arrow keys (or **H J K L**) scr
 the pointer, repeating while held; **Esc** exits. Scroll events go to whatever is under the
 cursor, so position it first with grid or Smart mode if needed.
 
+## Practice
+
+Grid mode has a real learning curve — the `Q W E / A S D / Z X C` layout and how many levels
+it takes to land precisely only click after a bit of practice. **Practice…** in the menu-bar
+menu opens a trainer to build that muscle memory without poking at live apps.
+
+A target appears in the arena; open the grid (`⌃⌥⌘M`) and drill onto it — the click lands in
+the arena just like it would anywhere else, and the trainer scores it.
+
+- **Timed** rounds run for 30 seconds and end with a summary: accuracy, targets/min, average
+  reaction time, and best streak. Your best targets/min per difficulty is remembered.
+- **Free play** keeps spawning targets with a live scoreboard until you press **Stop**.
+- **Easy / Medium / Hard** set the target size — smaller targets force deeper drilling, so
+  they train precision. A missed click (one that lands off the target) breaks your streak but
+  keeps the same target, so you can line the next attempt back up.
+
 ## Settings
 
 Open **Settings…** from the menu-bar menu to:
@@ -173,6 +189,7 @@ Sources/
     SelectionState       The interaction state machine (recursive 3×3 grid, stops after N levels → click)
     HintGenerator        Prefix-free shortest-label generator for Smart mode
     Loupe                Magnifier placement (corner farthest from the target)
+    PracticeSession      The practice reducer (seeded target placement, scoring, round lifecycle)
   MouseFire/           The AppKit/SwiftUI agent app
     AppDelegate / MenuBarController / AccessibilityAuthorizer
     HotkeyManager        Native Carbon global hotkeys (grid ⌃⌥⌘M, Smart ⌃⌥⌘F)
@@ -187,6 +204,7 @@ Sources/
     OverlayPanel / OverlayView / OverlayViewModel   Non-activating overlay + SwiftUI
     EventTapController   Consuming CGEvent keyboard tap (installed only while visible)
     ClickSynthesizer     CGEvent left-click in global Quartz points
+    PracticeWindow* / PracticeView / PracticeArenaView   The scored practice trainer window
 ```
 
 Key design choices:
@@ -219,7 +237,7 @@ Key design choices:
 ## Testing
 
 ```sh
-make test   # 79 unit tests: geometry, coordinates, state machine, settings, hotkeys, double-tap, hints, loupe, scroll
+make test   # 95 unit tests: geometry, coordinates, state machine, settings, hotkeys, double-tap, hints, loupe, scroll, practice
 ```
 
 The interaction core is isolated in `MouseFireKit` so it can be exhaustively tested with
